@@ -1,164 +1,127 @@
-import React, { useState, useEffect } from 'react';
+import React from "react";
+import { motion } from "framer-motion";
+import { ShieldCheck, Users, Award, MapPin, Calendar, ArrowRight } from "lucide-react";
 
-// Define the sentences for the sequence
-const SENTENCES = [
-  "Hi, I'm Jay.",
-  "I love creating through Web Design, Video Editing, and Photo Editing.",
-  "I’ve spent 3 years in Lead Generation and Sales, and I’m now diving deeper into Funnel and Web Designing",
-  "Let's build something great together." // Added a final CTA for a cleaner transition
-];
-
-const App = () => {
-  // scrollProgress tracks how far down the user has scrolled (0 to 1)
-  const [scrollProgress, setScrollProgress] = useState(0);
-
-  useEffect(() => {
-    // Function to calculate the normalized scroll progress (0 to 1)
-    const handleScroll = () => {
-      // document.documentElement.scrollHeight is the total height of the scrollable content
-      // window.innerHeight is the height of the viewport
-      const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
-      
-      // Calculate scroll progress relative to the scrollable content area
-      const currentScrollY = window.scrollY;
-      const progress = Math.min(1, currentScrollY / scrollableHeight);
-      setScrollProgress(progress);
-    };
-
-    window.addEventListener('scroll', handleScroll);
-    handleScroll(); // Call once to set initial state
-
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  // Function to calculate opacity for a given sentence index based on scroll position
-  const getOpacity = (index) => {
-    // We divide the total scroll progress space (0 to 1) into segments equal to the number of sentences.
-    const segmentSize = 1 / SENTENCES.length; 
-    
-    // The target scroll point for this sentence to be fully visible (center of its segment)
-    const targetCenter = (index + 0.5) * segmentSize; 
-    
-    // UPDATED: fadeRadius is 0.45 of the segment.
-    const fadeRadius = 0.45 * segmentSize; 
-
-    // Calculate the difference from the target center
-    const difference = Math.abs(scrollProgress - targetCenter);
-    
-    // Opacity calculation: 1 when difference < fadeRadius, fades to 0 as difference approaches segmentSize/2
-    let opacity = 1 - (difference / fadeRadius);
-    
-    // Clamp the opacity between 0 and 1
-    return Math.max(0, Math.min(1, opacity));
-  };
-  
-  // Renders the text with a specific phrase highlighted based on the sentence index
-  const renderTextWithHighlight = (text, index) => {
-    let highlightPhrase = '';
-    
-    // ONLY highlight the phrase in the first sentence (index === 0)
-    if (index === 0) {
-      highlightPhrase = "I'm"; // Highlighting "I'm" or "I am"
-    }
-    // All other sentences will have an empty highlightPhrase, causing them to be rendered entirely white.
-
-    if (!highlightPhrase) return <span className="text-white">{text}</span>;
-
-    // Use a regex to split the text based on the determined highlightPhrase
-    const regex = new RegExp(`(${highlightPhrase})`, 'i');
-    const parts = text.split(regex);
-
-    return (
-      <React.Fragment>
-        {parts.map((part, i) => {
-          if (part.toLowerCase() === highlightPhrase.toLowerCase()) {
-            return (
-              <span key={i} className="text-blue-500 font-medium">
-                {part}
-              </span>
-            );
-          }
-          return <span key={i} className="text-white">{part}</span>;
-        })}
-      </React.Fragment>
-    );
-  };
+export default function About({ setIsFormOpen }) {
+  const stats = [
+    { label: "Years Pro", value: "12+", icon: <Calendar size={14} />, color: "text-blue-600", bg: "bg-blue-50" },
+    { label: "Properties", value: "500+", icon: <MapPin size={14} />, color: "text-green-600", bg: "bg-green-50" },
+    { label: "Expert Crew", value: "15", icon: <Users size={14} />, color: "text-blue-600", bg: "bg-blue-50" },
+    { label: "Rating", value: "5.0", icon: <Award size={14} />, color: "text-green-600", bg: "bg-green-50" },
+  ];
 
   return (
-    <div className="relative w-full">
-      {/* Height h-[1600vh] for long scroll time. */}
-      <div 
-        className="flex items-start justify-center w-full h-[1600vh]" 
-        style={{ backgroundColor: '#131313' }}
-      >
-        <div className="sticky top-0 h-screen w-full flex items-center justify-center p-4">
-          {SENTENCES.map((sentence, index) => {
-            const opacity = getOpacity(index);
-            const baseFontSize = 40; 
-            
-            return (
-              <div
-                key={index}
-                className="absolute text-center transition-opacity duration-300 pointer-events-none"
-                style={{
-                  opacity: opacity,
-                  // Optional: slight scale effect when fully visible
-                  transform: `scale(${0.9 + 0.1 * opacity})`, 
-                  fontSize: `${baseFontSize}px`, 
-                }}
+    <section id="about" className="min-h-screen flex items-center bg-white py-20 lg:py-0 overflow-hidden">
+      <div className="max-w-7xl mx-auto px-6 w-full">
+        
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+          
+          {/* --- LEFT SIDE: BRAND STORY --- */}
+          <article className="lg:col-span-6 space-y-10">
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: false, amount: 0.3 }} // Animation repeats on scroll
+              transition={{ duration: 0.6 }}
+            >
+              <p className="text-[10px] font-black uppercase tracking-[0.6em] text-blue-600 mb-4 flex items-center gap-3">
+                <span className="w-8 h-[2px] bg-blue-600"></span> Established 2014
+              </p>
+
+              <h1 className="text-6xl md:text-7xl font-black tracking-tighter text-slate-900 leading-[0.85] uppercase mb-8">
+                Lawn Care <span className="text-blue-600 italic">&</span> <br/>
+                <span className="text-green-600">Snow Plowing</span> Pros.
+              </h1>
+
+              <h2 className="text-slate-500 font-bold text-base leading-relaxed max-w-lg">
+                Seasonal Pros is a locally owned property maintenance company. We provide 
+                <span className="text-slate-900 font-extrabold"> year-round protection</span> for 
+                residential and commercial properties.
+              </h2>
+            </motion.div>
+
+            {/* Compact Stats Bar - Staggered Repeat Animation */}
+            <div className="grid grid-cols-4 gap-3 max-w-md">
+              {stats.map((stat, i) => (
+                <motion.div 
+                  key={i}
+                  initial={{ opacity: 0, scale: 0.8 }}
+                  whileInView={{ opacity: 1, scale: 1 }}
+                  viewport={{ once: false }} // Repeat
+                  transition={{ delay: i * 0.1, duration: 0.4 }}
+                  className="bg-slate-50 p-4 rounded-2xl border border-slate-100 flex flex-col items-center text-center transition-all duration-300"
+                >
+                  <div className={`w-8 h-8 ${stat.bg} ${stat.color} rounded-lg flex items-center justify-center mb-2`} aria-hidden="true">
+                    {stat.icon}
+                  </div>
+                  <p className="text-xl font-black text-slate-900 tracking-tighter leading-none">{stat.value}</p>
+                  <p className="text-[7px] font-black uppercase tracking-widest text-slate-400 mt-1">{stat.label}</p>
+                </motion.div>
+              ))}
+            </div>
+
+            {/* PRIMARY ACTION */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: false }} // Repeat
+              transition={{ delay: 0.4 }}
+            >
+              <button 
+                onClick={() => setIsFormOpen(true)}
+                className="group relative flex items-center gap-6 px-12 py-6 bg-slate-900 text-white rounded-full font-black uppercase tracking-[0.3em] text-[11px] transition-all duration-300 hover:bg-blue-600 hover:shadow-[0_20px_40px_rgba(37,99,235,0.3)] active:scale-95"
               >
-                <p className="font-light tracking-widest leading-relaxed">
-                  {/* Use the render function to apply the highlight */}
-                  {renderTextWithHighlight(sentence, index)}
-                </p>
+                <span className="relative z-10 flex items-center gap-4">
+                  Partner With Us 
+                  <div className="flex items-center justify-center w-8 h-8 rounded-full bg-white/10 group-hover:bg-white/20 transition-colors">
+                    <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform duration-300" />
+                  </div>
+                </span>
+              </button>
+            </motion.div>
+          </article>
+
+          {/* --- RIGHT SIDE: VISUALS --- */}
+          <motion.div 
+            className="lg:col-span-6 relative"
+            initial={{ opacity: 0, x: 40 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: false, amount: 0.3 }} // Repeat
+            transition={{ duration: 0.8 }}
+          >
+            <div className="relative z-10 aspect-[4/5] rounded-[3.5rem] overflow-hidden shadow-2xl border-[8px] border-slate-50 group">
+              <motion.img 
+                src="/team.png" 
+                alt="Seasonal Pros professional team" 
+                className="w-full h-full object-cover"
+                whileHover={{ scale: 1.05 }}
+                transition={{ duration: 0.8 }}
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-slate-900/40 via-transparent to-transparent opacity-50" />
+            </div>
+
+            {/* Trust Badge - Always floating but fades in with section */}
+            <motion.div 
+              animate={{ y: [0, -12, 0] }}
+              transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+              className="absolute -top-4 -right-4 bg-white/90 backdrop-blur-xl p-5 rounded-[2rem] shadow-2xl border border-white/50 z-20 hidden md:block"
+            >
+              <div className="flex items-center gap-4">
+                <div className="w-10 h-10 bg-green-500 rounded-xl flex items-center justify-center text-white shadow-lg shadow-green-200">
+                  <ShieldCheck size={20} />
+                </div>
+                <div>
+                  <p className="text-[8px] font-black uppercase tracking-widest text-slate-400">Status</p>
+                  <p className="text-sm font-black text-slate-900 uppercase">Fully Insured</p>
+                </div>
               </div>
-            );
-          })}
-        </div>
-      </div>
+            </motion.div>
 
-      <AboutSection isDarkMode={true} />
+            <div className="absolute -bottom-10 -left-10 w-48 h-48 border-[20px] border-slate-50 rounded-full -z-10" />
+          </motion.div>
 
-      {/* Tailwind and Custom utility classes */}
-      <style>{`
-        /* Keep all styling within the component for a single-file application */ 
-      `}</style>
-    </div>
-  );
-};
-
-export default App;
-
-// --- NEW About Section (Animated Banners) ---
-const AboutSection = ({ isDarkMode }) => {
-  return (
-    // Conditional background and text color based on theme
-    <section 
-      className={`relative w-full overflow-hidden transition-colors duration-500 pt-0 pb-6 
-        ${isDarkMode ? 'bg-black text-white' : 'bg-gray-100 text-gray-900'}`
-      }
-    >
-      
-      {/* 1. Infinite Moving WELCOME - Text color changes based on theme */}
-    
-      {/* 2. Infinite Moving ABOUT Banner (Fixed accent color for high contrast) */}
-      <div
-        className="w-full bg-[#f54b22] py-4 overflow-hidden"
-      >
-        <div
-          // Uses the faster animation and static black text
-          className="inline-block whitespace-nowrap font-extrabold uppercase text-[2.5vw] text-black"
-        >
-          <span className="mx-4">Case Studies.</span>
-          <span className="mx-4">Case Studies.</span>
-          <span className="mx-4">Case Studies.</span>
-          <span className="mx-4">Case Studies.</span>
-          <span className="mx-4">Case Studies.</span>
-          <span className="mx-4">Case Studies.</span>
-          <span className="mx-4">Case Studies.</span>
-          <span className="mx-4">Case Studies.</span>
         </div>
       </div>
     </section>
   );
-};
+}

@@ -1,551 +1,197 @@
-import React, { useState, useEffect } from 'react';
-import { Mail, ArrowRight, Menu, X } from 'lucide-react';
+import React, { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Menu, X, ChevronRight, Phone, Send } from "lucide-react";
 
-// --- Spline Component ---
-// Loads the required script and renders the custom web component
-const Spline = ({ scene }) => {
-  const [loaded, setLoaded] = useState(false);
+export default function Home() {
+  const [scrolled, setScrolled] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+  const [isFormOpen, setIsFormOpen] = useState(false);
 
-  // Use useEffect to load the necessary external script only once
   useEffect(() => {
-    if (typeof window !== 'undefined' && !document.getElementById('spline-viewer-script')) {
-      const script = document.createElement('script');
-      script.id = 'spline-viewer-script';
-      script.type = 'module';
-      // URL specified by the user's request
-      script.src = 'https://unpkg.com/@splinetool/viewer@1.10.90/build/spline-viewer.js';
-      script.onerror = () => console.error('Spline script failed to load');
-      document.head.appendChild(script);
-    }
-  }, []); // Run once on component mount
-
-  // Render the custom web component
-  return (
-    <div 
-      className="absolute inset-0 z-0"
-      // Fallback style until the 3D scene loads
-      style={{ backgroundColor: '#010118' }}
-    >
-      {!loaded && <div className="absolute inset-0 flex items-center justify-center">Loading 3D Scene...</div>}
-      {/* This custom element relies on the script loaded above. */}
-      <spline-viewer 
-        url={scene} 
-        style={{ width: '100%', height: '100%' }}
-        on:load={() => setLoaded(true)}
-      />
-    </div>
-  );
-};
-
-
-// --- Global CSS Styles (Including Banner Animations and Theme Classes) ---
-const GlobalStyles = () => (
-  <style>{`
-    @keyframes ticker {
-      0% {
-        transform: translateX(0%);
-      }
-      100% {
-        transform: translateX(-50%);
-      }
-    }
-    .animate-ticker {
-      animation: ticker 40s linear infinite;
-      will-change: transform;
-    }
+    const handleScroll = () => setScrolled(window.scrollY > 50);
+    const handleResize = () => setIsMobile(window.innerWidth < 768);
     
-    @keyframes ticker-slow {
-      0% {
-        transform: translateX(0%);
-      }
-      100% {
-        transform: translateX(-50%);
-      }
-    }
-    .animate-ticker-slow {
-      animation: ticker-slow 80s linear infinite;
-      will-change: transform;
-    }
+    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("resize", handleResize);
+    handleResize();
 
-    footer:hover .animate-ticker-slow,
-    footer:hover .animate-ticker {
-      animation-play-state: paused;
-    }
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("resize", handleResize);
+    };
+  }, []);
 
-    .vertical-text-open {
-      writing-mode: vertical-rl;
-      transform: rotate(180deg);
-    }
-    
-    /* Custom toggle switch */
-    .toggle-switch {
-      width: 44px;
-      height: 24px;
-      background-color: #4B5563; /* gray-600 */
-      border-radius: 9999px;
-      position: relative;
-      transition: background-color 0.2s ease-in-out;
-      cursor: pointer;
-    }
-    .toggle-switch-dark {
-      background-color: #D1D5DB; /* gray-300 */
-    }
-    .toggle-knob {
-      width: 20px;
-      height: 20px;
-      background-color: white;
-      border-radius: 9999px;
-      position: absolute;
-      top: 2px;
-      left: 2px;
-      transition: transform 0.2s ease-in-out;
-    }
-    .toggle-knob-toggled {
-      transform: translateX(20px);
-    }
-
-    /* Global Theme Classes (Applied to body via JS) */
-    .dark-mode {
-       background-color: #000;
-    }
-    .light-mode {
-       background-color: #f3f4f6;
-    }
-  `}</style>
-);
-
-// --- Header Component ---
-const Header = ({ isDarkMode, onToggle, isNavOpen, onNavToggle }) => {
-  // Update body classes whenever theme mode changes
-  useEffect(() => {
-    const body = document.body;
-    if (isDarkMode) {
-      body.classList.add('dark-mode');
-      body.classList.remove('light-mode');
-    } else {
-      body.classList.add('light-mode');
-      body.classList.remove('dark-mode');
-    }
-  }, [isDarkMode]);
-
-  return (
-    <header className={`${isDarkMode ? 'bg-gray-900/95' : 'bg-[#111926]/95'} text-white p-4 w-full transition-colors duration-300 z-20 sticky top-0`}>
-      {/* Top row: Logo + Icons */}
-      <div className="flex justify-between items-center w-full mb-2">
-        <div className="text-xl font-bold">Hi, I'm Jay 👋</div>
-        <div className="flex items-center space-x-4">
-          {/* Dark Mode Toggle */}
-          <div 
-            role="switch"
-            aria-checked={!isDarkMode}
-            tabIndex={0}
-            className={`toggle-switch ${!isDarkMode ? 'toggle-switch-dark' : ''}`} 
-            onClick={onToggle}
-            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') onToggle(); }}
-          >
-            <div className={`toggle-knob ${!isDarkMode ? 'toggle-knob-toggled' : ''}`}></div>
-          </div>
-          {/* Hamburger/X icon toggle */}
-          <button 
-            onClick={onNavToggle} 
-            className="z-50"
-            aria-label={isNavOpen ? 'Close navigation' : 'Open navigation'}
-            aria-expanded={isNavOpen}
-          >
-            {isNavOpen ? (
-              <X className="w-6 h-6 cursor-pointer" />
-            ) : (
-              <Menu className="w-6 h-6 cursor-pointer" />
-            )}
-          </button>
-        </div>
-      </div>
-      {/* Bottom row: User Info */}
-      <div>
-        <h2 className="text-xl font-light">VA | Funnel Design | Web Design  | Philippines 👋</h2>
-        </div>
-    </header>
-  );
-};
-
-
-const MobileNav = ({ onNavToggle, isDarkMode }) => (
-  <nav 
-    className={`fixed inset-0 z-[1000] flex flex-col items-center justify-center space-y-8 backdrop-blur-md transition-all duration-300
-      ${isDarkMode ? 'bg-black/95 text-white' : 'bg-white/95 text-black'}`}
-    onClick={onNavToggle} // Closes if they click the background
-  >
-    {/* Navigation Links - Note the # targets */}
-    <a href="#home" className="text-4xl font-black italic uppercase" onClick={onNavToggle}>Home</a>
-    <a href="#services" className="text-4xl font-black italic uppercase" onClick={onNavToggle}>Services</a>
-    <a href="#contact" className="text-4xl font-black italic uppercase" onClick={onNavToggle}>Contact Me</a>
-  </nav>
-);
-
-// --- Main Content Area ---
-const MainContent = ({ isDarkMode }) => (
-  <main className={`flex-1 flex flex-col lg:flex-row w-full overflow-hidden transition-colors duration-300 
-    ${isDarkMode ? 'bg-black/60 text-white' : 'bg-white text-black'} backdrop-blur-sm`}>
-    
-    {/* Left Text Content - Added items-center for mobile centering */}
-    <div className="relative flex-1 flex flex-col justify-center items-center sm:items-start p-6 md:p-12 z-10 text-center sm:text-left">
-      
-      {/* OPEN TO WORK Banner - Hidden on very small screens to avoid overlap */}
-      <div className={`hidden sm:block absolute top-0 left-0 -ml-2 mt-4 px-4 py-1 transform -rotate-90 origin-top-left font-bold tracking-[0.2em] text-[10px] 
-      ${isDarkMode ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'bg-emerald-600 text-white'}`}>
-        <span>OPEN TO WORK</span>
-      </div>
-      
-      {/* Headlines Container */}
-      <div className="flex flex-col mt-10 lg:mt-0 w-full">
-        {/* Line 1: Primary Title */}
-        <h1 className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-black leading-[1.0] tracking-tighter uppercase italic">
-          Funnel Builder <br />
-          <span className="text-emerald-500">& Web Designer</span>
-        </h1>
-
-        {/* Line 2: Supporting Title */}
-        <h2 className={`mt-2 text-2xl sm:text-4xl md:text-5xl font-black leading-[1.0] tracking-tighter uppercase italic ${isDarkMode ? 'text-gray-400' : 'text-gray-500'}`}>
-          Simple Systems That <br /> Actually Convert
-        </h2>
-        
-        {/* Paragraph */}
-        <p className={`text-base sm:text-lg md:text-xl font-bold max-w-xl mx-auto sm:mx-0 mt-6 leading-[1.2] tracking-tight
-          ${isDarkMode ? 'text-gray-400' : 'text-gray-500'} transition-colors duration-300`}>
-          I build <span className={isDarkMode ? 'text-white' : 'text-black'}>Systeme.io funnels</span>. <br />
-          I handle the tech, you focus on the sales.
-        </p>
-
-        {/* Fixed Button Group - Sleeker Thickness */}
-<div className="mt-8 flex flex-col sm:flex-row gap-4 w-full sm:w-auto items-center sm:items-start justify-center sm:justify-start">
-  <button 
-    className="group relative w-full sm:w-auto px-10 py-3 sm:py-4 rounded-xl font-bold text-sm sm:text-base uppercase tracking-wider transition-all duration-300 bg-emerald-500 text-black shadow-[0_10px_20px_rgba(16,185,129,0.1)] hover:bg-emerald-400 hover:-translate-y-1 active:scale-95 flex items-center justify-center gap-3"
-    onClick={() => window.open('https://calendly.com/jvbenitez404/discovery-call-with-jay', '_blank')}
-  >
-    Hire Me <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-  </button>
-  
-  <button 
-    onClick={() => document.getElementById('portfolio')?.scrollIntoView({ behavior: 'smooth' })}
-    className={`w-full sm:w-auto px-10 py-3 sm:py-4 rounded-xl font-bold text-sm sm:text-base uppercase tracking-wider border-2 transition-all duration-300 flex items-center justify-center
-    ${isDarkMode ? 'border-white/10 text-white hover:bg-white/5' : 'border-black/10 text-black hover:bg-black/5'}`}
-  >
-    View Work
-  </button>
-</div>
-      </div>
-    </div>
-
-
-    {/* Right Image Content */}
-<div className="relative flex-1 flex items-end justify-center pt-8 md:pt-0 min-h-[400px] md:min-h-0">
-  <img
-    src="/assets/Dp.png" 
-    alt="Jay"
-    className="w-auto h-[50vh] md:h-[70vh] max-w-full object-contain object-bottom relative z-10 transition-transform duration-700 hover:scale-105"
-    loading="lazy"
-    onError={(e) => { e.target.src = "/src/assets/Dp.png"; }} 
-  />
-  
-  {/* Honors Banner */}
-  <div className={`absolute right-0 top-1/2 -translate-y-1/2 p-2 rounded-l-md font-semibold vertical-text-open tracking-widest text-[10px]
-    ${isDarkMode ? 'bg-gray-800 text-white' : 'bg-white text-black'} transition-colors duration-300 z-20`}>
-    <span>Honors</span>
-  </div>
-</div>
-  </main>
-);
-
-const AboutSection = ({ isDarkMode }) => {
-  return (
-    <section 
-      className={`relative w-full overflow-hidden transition-colors duration-500 pt-0 pb-6 
-        ${isDarkMode ? 'bg-black text-white' : 'bg-white text-black'}`}
-    >
-      
-      {/* 1. WELCOME BANNER - Deep Gradient to Neutral Grey */}
-      <div className={`relative overflow-hidden py-24 border-t border-b transition-colors duration-500
-        ${isDarkMode 
-          ? 'bg-gradient-to-b from-black via-[#050505] to-[#0a0a0a] border-white/5' 
-          : 'bg-gradient-to-b from-gray-50 via-white to-gray-100 border-black/5'}`}>
-        
-        {/* Subtle Scanline Effect - Opacity adjusts for theme */}
-        <div className={`absolute inset-0 bg-[size:100%_4px] pointer-events-none
-          ${isDarkMode 
-            ? 'bg-[linear-gradient(to_bottom,transparent_0%,rgba(255,255,255,0.02)_50%,transparent_100%)]' 
-            : 'bg-[linear-gradient(to_bottom,transparent_0%,rgba(0,0,0,0.02)_50%,transparent_100%)]'}`}>
-        </div>
-
-        <div className="flex animate-ticker-slow whitespace-nowrap">
-          <div className="font-black uppercase text-[12vw] leading-none tracking-tighter italic">
-            {[...Array(4)].map((_, i) => (
-              <span key={i} className={`mx-12 ${isDarkMode ? 'text-white/90' : 'text-black/90'}`}>
-                Welcome!
-              </span>
-            ))}
-          </div>
-          {/* Duplicate for seamless loop */}
-          <div className="font-black uppercase text-[12vw] leading-none tracking-tighter italic">
-            {[...Array(4)].map((_, i) => (
-              <span key={i} className={`mx-12 ${isDarkMode ? 'text-white/90' : 'text-black/90'}`}>
-                Welcome!
-              </span>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* 2. SERVICES MARQUEE - Minimalist B&W with BIG BULLETS */}
-      <div className={`relative w-full py-8 overflow-hidden border-y transition-colors duration-500
-        ${isDarkMode ? 'bg-[#0a0a0a] border-white/10' : 'bg-gray-100 border-black/10'}`}>
-        
-        <div className="flex animate-ticker whitespace-nowrap items-center">
-          {[...Array(20)].map((_, i) => (
-            <div key={i} className="flex items-center">
-              {/* The Text */}
-              <span className={`mx-12 font-black uppercase text-[3vw] tracking-tighter italic
-                ${isDarkMode ? 'text-white' : 'text-black'}`}>
-                SERVICES
-              </span>
-              
-              {/* BIG BULLET - Glowing in dark mode, solid in light mode */}
-              <div className={`mx-4 w-3 h-3 rounded-full 
-                ${isDarkMode 
-                  ? 'bg-white shadow-[0_0_15px_rgba(255,255,255,0.5)]' 
-                  : 'bg-black shadow-none'}`}>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-    </section>
-  );
-};
-
-
-// --- Footer Helper Components ---
-const TickerItem = () => (
-  <div className="flex items-center flex-shrink-0 mx-8">
-    <span className="text-xs font-semibold">GET IN TOUCH</span>
-    <Mail className="w-3 h-3 ml-2" />
-  </div>
-);
-
-const TickerContent = () => (
-  <>
-    <TickerItem />
-    <TickerItem />
-    <TickerItem />
-    <TickerItem />
-    <TickerItem />
-    <TickerItem />
-    <TickerItem />
-    <TickerItem />
-    <TickerItem />
-    <TickerItem />
-  </>
-);
-
-// --- Combined CaseStudies & Tags Component with Large stars ---
-const CaseStudies = ({ isDarkMode }) => {
-  const items = [
-    {
-      id: 1,
-      type: 'case-study',
-      title: 'Complexity at Work',
-      description: 'Explore these three distinct case studies to see how I can help you.',
-      image: '/src/assets/lupa.jpg',
-    },
-    {
-      id: 2,
-      type: 'testimonial',
-      stars: 5,
-      description: '"He brings creative ideas to life with precision and care..."',
-      image: '/src/assets/Dave.png',
-    },
-    {
-      id: 'tags-1',
-      type: 'tags',
-      groups: [
-        ['Design', 'UI/UX'],
-        ['Dev', '3D'],
-        ['Motion', 'More +']
-      ]
-    },
-    {
-      id: 3,
-      type: 'case-study',
-      title: 'Next Gen UI',
-      description: 'Pushing the boundaries of modern web interfaces.',
-      image: '/src/assets/shaibel.jpg',
-    },
-    {
-      id: 4,
-      type: 'testimonial',
-      stars: 5,
-      description: '"The attention to detail in the 3D work was incredible."',
-      image: '/src/assets/beach.jpg',
-    },
-    {
-      id: 'tags-2',
-      type: 'tags',
-      groups: [
-        ['React', 'Tailwind'],
-        ['Spline', 'Funnels'],
-        ['SEO', 'Growth']
-      ]
-    }
+  const navLinks = [
+    { name: "Services", href: "#services" },
+    { name: "About Us", href: "#about" },
+    { name: "Project Gallery", href: "#gallery" },
+    { name: "Contact", href: "#contact" },
   ];
 
-  // Helper to render stars
-  const renderStars = (count) => {
-    return (
-      <div className="flex space-x-0.5 ml-3">
-        {[...Array(count)].map((_, i) => (
-          <span key={i} className="text-yellow-400 text-sm drop-shadow-[0_0_3px_rgba(250,204,21,0.5)]">★</span>
-        ))}
-      </div>
-    );
+  const handleFormSubmit = (e) => {
+    e.preventDefault();
+    alert("Quote Request Sent! We will contact you shortly.");
+    setIsFormOpen(false);
   };
 
   return (
-    <div className="flex flex-row items-center space-x-8 p-6"> {/* Increased container spacing */}
-      {items.map((item) => {
-        // 1. RENDER TAGS (The updated section)
-        if (item.type === 'tags') {
-          return (
-            <div key={item.id} className="flex-shrink-0 flex space-x-4 px-6">
-              {item.groups.map((group, idx) => (
-                <div key={idx} className="flex flex-col space-y-3"> {/* Vertical gap between tags */}
-                  {group.map((tag) => (
-                    <span 
-                      key={tag}
-                      className={`px-5 py-2.5 rounded-full text-xs font-bold whitespace-nowrap transition-all duration-300 border
-                        ${isDarkMode 
-                          ? 'bg-gray-800 text-white border-gray-700 shadow-lg' 
-                          : 'bg-white text-gray-800 border-gray-200 shadow-sm'}`}
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              ))}
-            </div>
-          );
-        }
-
-        // 2. RENDER CARDS (Case Study or Testimonial)
-        return (
-          <div 
-            key={item.id}
-            className={`flex-shrink-0 p-4 rounded-2xl w-56 text-xs border transition-colors duration-300 
-              ${isDarkMode ? 'bg-gray-900/80 border-gray-800 text-white' : 'bg-white/90 border-gray-200'}`}
-          >
-            {/* Header Area for Card */}
-            <div className={`flex items-center mb-3 ${item.type === 'case-study' ? 'flex-col items-start' : 'flex-row'}`}>
-              <img
-                src={item.image}
-                alt=""
-                className={`object-cover ${
-                  item.type === 'testimonial' ? 'rounded-full w-12 h-12 border-2 border-emerald-500/20' : 'rounded-lg w-full h-24 mb-2'
-                }`}
-                onError={(e) => { 
-                  e.target.onerror = null; 
-                  e.target.src = "https://placehold.co/200x100?text=Project"; 
-                }}
-              />
-              {item.type === 'testimonial' && renderStars(item.stars)}
-            </div>
-
-            {item.title && <h4 className="font-bold mb-1 text-sm tracking-tight">{item.title}</h4>}
+    <div className="bg-white text-gray-900 overflow-x-hidden font-sans antialiased">
+      
+      {/* ================= QUOTE MODAL (Now Blue) ================= */}
+      <AnimatePresence>
+        {isFormOpen && (
+          <div className="fixed inset-0 z-[200] flex items-center justify-center p-4">
+            <motion.div 
+              initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+              onClick={() => setIsFormOpen(false)}
+              className="absolute inset-0 bg-slate-900/60 backdrop-blur-md"
+            />
             
-            <p className={`mb-3 text-[11px] leading-snug italic ${isDarkMode ? 'text-gray-400' : 'text-gray-600'}`}>
-              {item.description}
-            </p>
-
-            {item.type === 'case-study' ? (
-              <button className="flex items-center justify-center w-8 h-8 bg-emerald-500 text-white rounded-full hover:bg-emerald-400 transition-colors">
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            ) : (
-              <div className="flex items-center space-x-1 pt-1 border-t border-gray-100/10">
-                <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full"></div>
-                <span className="text-emerald-500 font-bold text-[9px] uppercase tracking-widest">Verified Client</span>
+            <motion.div 
+              initial={{ scale: 0.9, opacity: 0, y: 30 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.9, opacity: 0, y: 30 }}
+              className="relative w-full max-w-lg bg-white rounded-[2rem] shadow-2xl overflow-hidden"
+            >
+              <div className="bg-blue-600 p-8 text-white flex justify-between items-center">
+                <div>
+                  <h3 className="text-3xl font-black tracking-tighter uppercase">Get Free Quote</h3>
+                  <p className="text-blue-100 text-sm font-bold uppercase tracking-wider">All fields required</p>
+                </div>
+                <button onClick={() => setIsFormOpen(false)} className="p-2 hover:bg-black/10 rounded-full transition-colors">
+                  <X size={28} />
+                </button>
               </div>
-            )}
+
+              <form className="p-8 space-y-4" onSubmit={handleFormSubmit}>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-[10px] font-black uppercase tracking-[0.2em] text-gray-400 mb-2 ml-1">Full Name</label>
+                    <input required type="text" placeholder="John Doe" className="w-full px-5 py-4 bg-gray-50 border border-gray-200 rounded-2xl focus:ring-2 focus:ring-blue-500 focus:outline-none font-bold transition-all" />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-black uppercase tracking-[0.2em] text-gray-400 mb-2 ml-1">Phone Number</label>
+                    <input required type="tel" placeholder="(555) 000-0000" className="w-full px-5 py-4 bg-gray-50 border border-gray-200 rounded-2xl focus:ring-2 focus:ring-blue-500 focus:outline-none font-bold transition-all" />
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-[10px] font-black uppercase tracking-[0.2em] text-gray-400 mb-2 ml-1">Email Address</label>
+                  <input required type="email" placeholder="john@example.com" className="w-full px-5 py-4 bg-gray-50 border border-gray-200 rounded-2xl focus:ring-2 focus:ring-blue-500 focus:outline-none font-bold transition-all" />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-black uppercase tracking-[0.2em] text-gray-400 mb-2 ml-1">Service Address</label>
+                  <input required type="text" placeholder="123 Main St, City, State" className="w-full px-5 py-4 bg-gray-50 border border-gray-200 rounded-2xl focus:ring-2 focus:ring-blue-500 focus:outline-none font-bold transition-all" />
+                </div>
+                
+                <button type="submit" className="w-full py-5 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl font-black uppercase tracking-[0.2em] shadow-xl shadow-blue-200 transition-all flex items-center justify-center space-x-3 mt-4 active:scale-95">
+                  <span>Send Request</span>
+                  <Send size={18} />
+                </button>
+              </form>
+            </motion.div>
           </div>
-        );
-      })}
-    </div>
-  );
-};
+        )}
+      </AnimatePresence>
 
-// --- Updated Footer Content ---
-const MainFooterContent = ({ isDarkMode }) => (
-  // We only need one call here now because the tags are inside CaseStudies
-  <CaseStudies isDarkMode={isDarkMode} />
-);
-
-
-// --- Main Hero Component (Renamed from App to HeroSection) ---
-export default function HeroSection({ isDarkMode, toggleDarkMode }) {
-  // We removed the [isDarkMode, setIsDarkMode] from here 
-  // because it now comes from App.jsx as a prop!
-  
-  const [isNavOpen, setIsNavOpen] = useState(false);
-  const splineSceneUrl = "https://prod.spline.design/0eBTLc0gtuuH5PxE/scene.splinecode";
-
-  return (
-    <div className={`min-h-screen flex flex-col overflow-x-hidden font-sans relative ${isDarkMode ? 'dark text-white' : 'text-black'}`}>
-      <GlobalStyles />
-      
-      <Spline 
-        scene={splineSceneUrl} 
-        className="absolute inset-0 z-0" 
-      />
-      
-      <div className="relative z-10 flex flex-col h-full w-full">
-        <Header 
-          isDarkMode={isDarkMode} 
-          onToggle={toggleDarkMode} // This uses the function from App.jsx
-          isNavOpen={isNavOpen}
-          onNavToggle={() => setIsNavOpen(!isNavOpen)}
-        />
-        
-        <MainContent isDarkMode={isDarkMode} />
-        
-        {isNavOpen && <MobileNav onNavToggle={() => setIsNavOpen(!isNavOpen)} isDarkMode={isDarkMode} />}
-
-        <footer className={`border-t w-full transition-colors duration-300 
-          ${isDarkMode ? 'bg-black/80 text-white border-gray-700' : 'bg-gray-50/90 text-black border-gray-200'} backdrop-blur-sm`}>
+      {/* ================= NAVBAR ================= */}
+      <nav className={`fixed top-0 w-full z-[100] transition-all duration-500 ${
+          scrolled || isOpen ? "bg-white shadow-xl py-4" : "bg-transparent py-7"
+        }`}>
+        <div className="max-w-7xl mx-auto px-6 md:px-10 flex justify-between items-center">
           
-          <div className={`w-full overflow-hidden border-b transition-colors duration-300 ${isDarkMode ? 'border-gray-900' : 'border-gray-200'}`}>
-            <div className="flex w-max animate-ticker-slow">
-              <div className="flex flex-shrink-0">
-                <MainFooterContent isDarkMode={isDarkMode} />
-              </div>
-              <div className="flex flex-shrink-0">
-                <MainFooterContent isDarkMode={isDarkMode} />
-              </div>
-            </div>
+          <a href="/" className="text-2xl md:text-3xl font-black tracking-tighter z-[110] flex items-center">
+            <span className={scrolled || isOpen ? "text-blue-600" : "text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]"}>SEASONAL</span>
+            <span className="text-green-500 ml-1 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">PROS</span>
+          </a>
+          
+          <div className={`hidden lg:flex space-x-10 text-[18px] font-bold tracking-tight ${
+            scrolled || isOpen ? "text-gray-900" : "text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]"
+          }`}>
+            {navLinks.map((link) => (
+              <a key={link.name} href={link.href} className="relative group transition-all duration-300 hover:text-blue-600">
+                {link.name}
+                <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-blue-600 transition-all group-hover:w-full"></span>
+              </a>
+            ))}
           </div>
 
-          <div className="w-full overflow-hidden py-1">
-            <div className="flex w-max animate-ticker">
-              <div className="flex flex-shrink-0">
-                <TickerContent />
-              </div>
-              <div className="flex flex-shrink-0">
-                <TickerContent />
-              </div>
-            </div>
+          <div className="flex items-center space-x-4 md:space-x-6">
+            <a href="tel:1234567890" className={`flex items-center space-x-2 text-[13px] md:text-base font-bold ${
+              scrolled || isOpen ? "text-gray-800" : "text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]"
+            }`}>
+              <Phone size={18} className="text-blue-500" />
+              <span className="whitespace-nowrap">(555) 012-3456</span>
+            </a>
+
+            <button 
+              onClick={() => setIsFormOpen(true)}
+              className="hidden sm:block px-6 md:px-8 py-3.5 bg-blue-600 text-white rounded-full text-xs font-black uppercase tracking-widest hover:bg-blue-700 transition-all shadow-xl active:scale-95"
+            >
+              Get Quote
+            </button>
+
+            <button className="lg:hidden z-[110] p-2 rounded-lg bg-black/10 backdrop-blur-sm" onClick={() => setIsOpen(!isOpen)}>
+              {isOpen ? <X size={28} className="text-gray-900" /> : <Menu className={scrolled ? "text-gray-900" : "text-white"} size={28} />}
+            </button>
           </div>
-        </footer>
-        
-        <AboutSection isDarkMode={isDarkMode} /> 
-      </div>
+        </div>
+
+        <AnimatePresence>
+          {isOpen && (
+            <motion.div
+              initial={{ opacity: 0, x: "100%" }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: "100%" }}
+              className="fixed inset-0 bg-white z-[105] flex flex-col justify-center items-center space-y-10 lg:hidden"
+            >
+              {navLinks.map((link) => (
+                <a key={link.name} href={link.href} className="text-4xl font-black uppercase tracking-tighter text-gray-900" onClick={() => setIsOpen(false)}>
+                  {link.name}
+                </a>
+              ))}
+              <button 
+                onClick={() => { setIsOpen(false); setIsFormOpen(true); }}
+                className="px-14 py-5 bg-blue-600 text-white rounded-2xl font-black uppercase text-xl tracking-widest active:scale-95"
+              >
+                  Get Quote
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </nav>
+
+      {/* ================= HERO SECTION ================= */}
+      <section className="relative h-screen w-full overflow-hidden flex flex-col md:block">
+        <div className="absolute inset-0 w-full h-full bg-slate-200">
+          <img src="/snowlawn.png" className="w-full h-full object-cover object-[25%_center] md:object-left opacity-95" alt="Snow" />
+          <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-transparent to-black/80" />
+        </div>
+
+        <div 
+          className="absolute inset-0 w-full h-full overflow-hidden border-t-4 md:border-t-0 md:border-l-4 border-white/20"
+          style={{ clipPath: isMobile ? "polygon(0 65%, 100% 50%, 100% 80%, 0 100%)" : "polygon(65% 0, 100% 0, 100% 100%, 35% 100%)" }}
+        >
+          <img src="/snowlawn.png" className="w-full h-full object-cover object-[75%_15%] md:object-right opacity-95" alt="Lawn" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-transparent" />
+        </div>
+
+        <div className="relative z-10 w-full max-w-7xl mx-auto px-6 md:px-10 h-full flex flex-col justify-between py-32 md:grid md:grid-cols-2 md:items-end md:pb-20">
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
+            <h1 className="text-5xl md:text-8xl font-black text-white leading-[0.9] tracking-tighter drop-shadow-2xl mb-6">RELIABLE <br/><span className="text-blue-500 uppercase">Snow</span> PLOWING</h1>
+            <button onClick={() => setIsFormOpen(true)} className="group flex items-center space-x-3 w-fit px-8 py-4 bg-blue-600 text-white rounded-xl font-black text-xs uppercase tracking-[0.2em] shadow-2xl hover:bg-blue-700 transition-all">
+              <span>Winter Quote</span>
+              <ChevronRight size={18} />
+            </button>
+          </motion.div>
+
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="flex flex-col items-start md:items-end md:text-right mt-auto pb-20 md:pb-0">
+            <h2 className="text-5xl md:text-8xl font-black text-white leading-[0.9] tracking-tighter uppercase drop-shadow-2xl mb-6">EXPERT <br/><span className="text-green-500">LAWN</span> CARE</h2>
+            <button onClick={() => setIsFormOpen(true)} className="group flex items-center space-x-3 w-fit px-8 py-4 bg-green-600 text-white rounded-xl font-black text-xs uppercase tracking-[0.2em] shadow-2xl hover:bg-green-700 transition-all">
+              <span>Summer Quote</span>
+              <ChevronRight size={18} />
+            </button>
+          </motion.div>
+        </div>
+      </section>
     </div>
   );
 }
-  

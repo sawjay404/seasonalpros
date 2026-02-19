@@ -1,98 +1,104 @@
-import React from 'react';
-import { motion } from 'framer-motion';
-import { Github, Linkedin, Twitter, ArrowUp, Zap } from 'lucide-react';
+import React from "react";
+import { motion } from "framer-motion";
+import { Facebook, Instagram, Linkedin, Twitter, ArrowUpRight, Leaf, Snowflake } from "lucide-react";
 
-const Footer = () => {
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
+export default function Footer() {
   const currentYear = new Date().getFullYear();
 
+  const footerLinks = {
+    Services: ["Snow Plowing", "Lawn Mowing", "Property Cleanups", "Commercial"],
+    Company: ["About Us", "Our Team", "Service Area", "Careers"],
+    Legal: ["Privacy Policy", "Terms of Service", "Licensing"]
+  };
+
   return (
-    <footer className="relative pt-20 pb-10 transition-colors duration-500 border-t bg-gray-900/95 text-white border-white/5">
-      
-      <div className="container mx-auto px-6">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-16">
+    <footer className="bg-[#0f172a] pt-24 pb-12 text-white overflow-hidden">
+      <div className="max-w-7xl mx-auto px-6">
+        
+        {/* --- UPPER FOOTER: BRAND & CTA --- */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 mb-20">
           
-          {/* Brand Column */}
-          <div className="md:col-span-2">
-            <div className="flex items-center gap-2 mb-6">
-              <div className="w-8 h-8 bg-emerald-500 flex items-center justify-center rounded-lg">
-                < Zap size={18} className="text-black fill-current" />
+          {/* Logo & Pitch */}
+          <div className="lg:col-span-5">
+            <div className="flex items-center gap-3 mb-8">
+              <div className="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center shadow-lg shadow-blue-500/20">
+                <Leaf size={20} className="text-white" />
               </div>
-              <span className="text-xl font-black italic tracking-tighter uppercase">
-                Jay <span className="text-emerald-500 italic">Benitez</span>
+              <span className="text-2xl font-black tracking-tighter uppercase italic">
+                Seasonal <span className="text-blue-500 not-italic">Pros.</span>
               </span>
             </div>
-            <p className="max-w-xs text-sm leading-relaxed mb-6 text-gray-400">
-              Bridging the gap between high-level strategy and technical engineering. I build systems that convert traffic into predictable revenue.
-            </p>
+            <h2 className="text-4xl font-black tracking-tighter leading-none mb-8 uppercase italic">
+              Ready to <span className="text-blue-500">Protect</span> <br/> 
+              Your Investment?
+            </h2>
             <div className="flex gap-4">
-              {[
-                { icon: <Linkedin size={18} />, href: "#" },
-                { icon: <Twitter size={18} />, href: "#" },
-                { icon: <Github size={18} />, href: "#" }
-              ].map((social, i) => (
-                <motion.a
-                  key={i}
-                  href={social.href}
-                  whileHover={{ y: -3 }}
-                  className="transition-colors text-gray-400 hover:text-emerald-400"
-                >
-                  {social.icon}
-                </motion.a>
+              {[Facebook, Instagram, Twitter].map((Icon, i) => (
+                <a key={i} href="#" className="w-12 h-12 rounded-full border border-white/10 flex items-center justify-center hover:bg-white hover:text-slate-900 transition-all duration-300">
+                  <Icon size={18} />
+                </a>
               ))}
             </div>
           </div>
 
-          {/* Navigation */}
-          <div>
-            <h4 className="text-xs font-bold uppercase tracking-[0.2em] mb-6 opacity-50">Navigation</h4>
-            <ul className="space-y-4 text-sm font-medium">
-              <li><a href="#home" className="hover:text-emerald-500 transition-colors">Home</a></li>
-              <li><a href="#services" className="hover:text-emerald-500 transition-colors">Services</a></li>
-              <li><a href="#contact" className="hover:text-emerald-500 transition-colors">Contact Me</a></li>
-            </ul>
-          </div>
-
-          {/* System Info / Back to Top */}
-          <div className="flex flex-col justify-between items-start md:items-end">
-             <div className="text-left md:text-right">
-                <h4 className="text-xs font-bold uppercase tracking-[0.2em] mb-6 opacity-50">System Status</h4>
-                <div className="flex items-center gap-2 md:justify-end mb-2">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                  <span className="text-xs font-mono tracking-tight uppercase">Core_Live: Stable</span>
-                </div>
-                <p className="text-[10px] font-mono opacity-40 uppercase">Build_Version: 2.0.4</p>
-             </div>
-
-             <motion.button 
-               onClick={scrollToTop}
-               whileHover={{ scale: 1.1 }}
-               whileTap={{ scale: 0.9 }}
-               className="mt-8 p-3 rounded-full border transition-all border-white/10 hover:bg-white/5 text-white"
-             >
-               <ArrowUp size={20} />
-             </motion.button>
+          {/* Link Groups */}
+          <div className="lg:col-span-7 grid grid-cols-2 md:grid-cols-3 gap-10">
+            {Object.entries(footerLinks).map(([title, links]) => (
+              <div key={title}>
+                <h4 className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500 mb-6">{title}</h4>
+                <ul className="space-y-4">
+                  {links.map((link) => (
+                    <li key={link}>
+                      <a href="#" className="text-slate-400 font-bold text-sm hover:text-blue-400 transition-colors flex items-center group">
+                        {link}
+                        <ArrowUpRight size={14} className="ml-1 opacity-0 group-hover:opacity-100 transition-all" />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </div>
         </div>
 
-        {/* Bottom Bar */}
-        <div className="pt-10 border-t flex flex-col md:flex-row justify-between items-center gap-6 border-white/5">
-          
-          <div className="text-[11px] font-mono tracking-widest opacity-40 uppercase">
-            © {currentYear} // Jay Benitez
+        {/* --- MIDDLE FOOTER: CONTACT BANNER --- */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-8 bg-white/5 rounded-[3rem] border border-white/5 mb-20">
+          <div className="flex items-center gap-6">
+            <div className="w-12 h-12 rounded-2xl bg-blue-500/10 flex items-center justify-center text-blue-500">
+              <Snowflake size={24} />
+            </div>
+            <div>
+              <p className="text-[10px] font-black uppercase tracking-widest text-slate-500">24/7 Dispatch</p>
+              <p className="text-lg font-black">(555) 012-3456</p>
+            </div>
           </div>
-
-          <div className="flex gap-8 text-[11px] font-mono tracking-widest opacity-40 uppercase">
-            <a href="#" className="hover:text-emerald-500 transition-colors">Privacy_Policy</a>
-            <a href="#" className="hover:text-emerald-500 transition-colors">Terms_of_Service</a>
+          <div className="flex items-center gap-6 md:justify-end">
+            <div className="text-right hidden md:block">
+              <p className="text-[10px] font-black uppercase tracking-widest text-slate-500">Service Status</p>
+              <p className="text-lg font-black text-green-500 uppercase italic">All Systems Clear</p>
+            </div>
+            <div className="w-3 h-3 bg-green-500 rounded-full animate-pulse shadow-[0_0_15px_rgba(34,197,94,0.5)]" />
           </div>
         </div>
+
+        {/* --- LOWER FOOTER: COPYRIGHT --- */}
+        <div className="pt-12 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-6">
+          <p className="text-slate-500 text-[10px] font-black uppercase tracking-widest">
+            © {currentYear} Seasonal Pros Maintenance. All Rights Reserved.
+          </p>
+          <div className="flex items-center gap-8 text-slate-500 text-[10px] font-black uppercase tracking-widest">
+            <a href="#" className="hover:text-white transition-colors">Privacy</a>
+            <a href="#" className="hover:text-white transition-colors">Terms</a>
+            <a href="#" className="hover:text-white transition-colors">Sitemap</a>
+          </div>
+        </div>
+
+      </div>
+
+      {/* Background Decorative Text */}
+      <div className="absolute bottom-0 left-0 right-0 pointer-events-none select-none opacity-[0.02] overflow-hidden whitespace-nowrap translate-y-1/2">
+        <span className="text-[20vw] font-black uppercase italic tracking-tighter">SEASONAL PROS</span>
       </div>
     </footer>
   );
-};
-
-export default Footer;
+}
