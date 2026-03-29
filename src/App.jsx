@@ -7,6 +7,7 @@ import Contact from './assets/Components/Contact/Contact'
 import Footer from './assets/Components/Footer/Footer'
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Send } from "lucide-react";
+import Navbar from './assets/Components/Navbar/Navbar'
 
 const App = () => {
   // Only one state needed: to control the Quote Modal
@@ -69,15 +70,17 @@ const App = () => {
 
       {/* ================= MAIN CONTENT ================= */}
       {/* We pass the trigger function to all components that have "Quote" buttons */}
+      <Navbar setIsFormOpen={setIsFormOpen} />
       <HeroSection setIsFormOpen={setIsFormOpen} />
+      <div id="services">
+        <Services setIsFormOpen={setIsFormOpen} />
+      </div>
       
       <div id="about">
         <About setIsFormOpen={setIsFormOpen} />
       </div>
 
-      <div id="services">
-        <Services setIsFormOpen={setIsFormOpen} />
-      </div>
+      
 
       <div id="portfolio">
         <Portfolio />
